@@ -1,0 +1,10 @@
+{
+  "Total Names": 5116,
+  "Distinct Investors": 5012,
+  "Names Merged": 104,
+  "Duplicate Rate": 0.0203,
+  "Groups With Duplicates": 101,
+  "Largest Group Size": 3,
+  "Avg Merge Confidence": 0.9844,
+  "Confident Merge Share": 1.0
+}

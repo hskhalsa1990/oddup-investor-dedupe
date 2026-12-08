@@ -1,0 +1,2 @@
+# Optional: much faster on large files. The code falls back to pure Python without it.
+rapidfuzz>=3.0

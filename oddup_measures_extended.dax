@@ -1,0 +1,94 @@
+// Extended DAX measures for Oddup, grouped by the kind of function they use.
+// Add to the Investors table (Modeling > New measure), after oddup_measures.dax.
+// Each measure is checked against oddup_result_sample.csv in test_powerbi_extended.py (Python, not DAX).
+
+// ---- Aggregation: COUNTROWS, DISTINCTCOUNT, MAX, AVERAGE, DIVIDE ----
+Groups Count =
+CALCULATE ( DISTINCTCOUNT ( Investors[cluster_id] ), Investors[cluster_size] > 1 )
+
+Avg Duplicate Group Size =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( Investors ), Investors[cluster_size] > 1 ),
+    [Groups With Duplicates]
+)
+
+Singleton Investors =
+[Distinct Investors] - [Groups With Duplicates]
+
+// ---- Filter context: CALCULATE with several filters, KEEPFILTERS-free conditions ----
+High Confidence Merges =
+CALCULATE (
+    COUNTROWS ( Investors ),
+    Investors[cluster_size] > 1,
+    Investors[confidence] >= 0.95
+)
+
+Medium Confidence Merges =
+CALCULATE (
+    COUNTROWS ( Investors ),
+    Investors[cluster_size] > 1,
+    Investors[confidence] >= 0.9,
+    Investors[confidence] < 0.95
+)
+
+Low Confidence Merges =
+CALCULATE (
+    COUNTROWS ( Investors ),
+    Investors[cluster_size] > 1,
+    Investors[confidence] < 0.9
+)
+
+// ---- Share and ratio: DIVIDE with a guard against divide-by-zero ----
+Largest Group Share =
+DIVIDE ( [Largest Group Size], [Total Names] )
+
+Merged Names Share Of Groups =
+DIVIDE ( [Names Merged], CALCULATE ( COUNTROWS ( Investors ), Investors[cluster_size] > 1 ) )
+
+// ---- Variables: VAR ... RETURN ----
+Merge Health =
+VAR rate = [Duplicate Rate]
+VAR conf = [Confident Merge Share]
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( rate ), "No data",
+        rate > 0.05 && conf >= 0.9, "Review: many duplicates, mostly sure",
+        rate > 0.05, "Review: many duplicates, unsure",
+        conf < 0.9, "Check: few duplicates, unsure",
+        "Good"
+    )
+
+// ---- Text: CONCATENATEX, FORMAT, ISBLANK, SELECTEDVALUE ----
+Selected Group Members =
+VAR cid = SELECTEDVALUE ( Investors[cluster_id] )
+RETURN
+    IF (
+        ISBLANK ( cid ),
+        BLANK (),
+        CONCATENATEX (
+            FILTER ( ALL ( Investors ), Investors[cluster_id] = cid ),
+            Investors[name],
+            " | ",
+            Investors[name], ASC
+        )
+    )
+
+Duplicate Rate Label =
+FORMAT ( [Duplicate Rate], "0.0%" )
+
+Distinct Reasons =
+DISTINCTCOUNT ( Investors[reason] )
+
+// ---- Ranking: RANKX with ALL, ranking groups by size across the whole table ----
+Type Rank By Names =
+RANKX ( ALL ( Investors[type] ), [Total Names], , DESC, Dense )
+
+Type Rank By Duplicates =
+RANKX (
+    ALL ( Investors[type] ),
+    CALCULATE ( [Names Merged] ),
+    ,
+    DESC,
+    Dense
+)

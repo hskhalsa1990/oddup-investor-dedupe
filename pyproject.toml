@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oddup-investor-dedupe"
+version = "7.6.0"
+description = "Find and merge duplicate or variant investor names, offline, in many scripts."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "H.S. Khalsa" }]
+requires-python = ">=3.10"
+dependencies = []
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+]
+
+[project.optional-dependencies]
+fast = ["rapidfuzz>=3.0"]
+dev = ["rapidfuzz>=3.0", "playwright>=1.40", "ruff>=0.5", "mypy>=1.10"]
+
+[project.scripts]
+oddup-dedupe = "dedupe:main"
+oddup-store = "store:main"
+
+[tool.setuptools]
+py-modules = ["dedupe", "store", "countryinfo"]
+include-package-data = false
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E9", "F", "W"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+warn_unused_ignores = true
+files = ["dedupe.py", "store.py", "countryinfo.py", "build_web.py"]

@@ -1,0 +1,5 @@
+{
+  "_help": "Write pairs of names. Spelling/case/brackets don't matter. Edit this file; no code change needed.",
+  "always_merge": [["YC", "Y Combinator"], ["IDG", "IDG Capital Partners"]],
+  "never_merge": [["Legend Capital", "Legend Star"]]
+}

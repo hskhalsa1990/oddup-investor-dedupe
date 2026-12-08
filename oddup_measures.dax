@@ -1,0 +1,52 @@
+// DAX measures for the Oddup report. Put them on the Investors table
+// (Modeling > New measure), except the Decisions measures, which can go on Decisions.
+// Definitions match the app's stats panel: names, investors, merged.
+
+Total Names =
+COUNTROWS ( Investors )
+
+Distinct Investors =
+DISTINCTCOUNT ( Investors[cluster_id] )
+
+Names Merged =
+[Total Names] - [Distinct Investors]
+
+Duplicate Rate =
+DIVIDE ( [Names Merged], [Total Names] )
+
+Groups With Duplicates =
+CALCULATE (
+    DISTINCTCOUNT ( Investors[cluster_id] ),
+    Investors[cluster_size] > 1
+)
+
+Largest Group Size =
+MAX ( Investors[cluster_size] )
+
+Avg Merge Confidence =
+CALCULATE (
+    AVERAGE ( Investors[confidence] ),
+    Investors[cluster_size] > 1
+)
+
+Confident Merge Share =
+DIVIDE (
+    CALCULATE (
+        COUNTROWS ( Investors ),
+        Investors[cluster_size] > 1,
+        Investors[confidence] >= 0.9
+    ),
+    CALCULATE (
+        COUNTROWS ( Investors ),
+        Investors[cluster_size] > 1
+    )
+)
+
+Decisions Merge =
+COUNTROWS ( FILTER ( Decisions, Decisions[decision] = "merge" ) )
+
+Decisions Keep =
+COUNTROWS ( FILTER ( Decisions, Decisions[decision] = "keep" ) )
+
+Decisions Total =
+[Decisions Merge] + [Decisions Keep]

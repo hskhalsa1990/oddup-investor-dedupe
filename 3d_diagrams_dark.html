@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3D Diagrams (Dark)</title>
+<meta name="claude:search" content="Dark-themed interactive 3D scientific plots: seismic wave surface, radar sweep point cloud, solar system orbits, particle simulation, and Monte Carlo random walks. Drag to rotate, scroll to zoom, double-click to reset.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"></script>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0f1a;
+    --panel: #121829;
+    --text: #e6eaf3;
+    --muted: #8b95ab;
+    --accent: #5ad1ff;
+  }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { padding: env(safe-area-inset-top, 0px) 16px env(safe-area-inset-bottom, 0px); box-sizing: border-box; }
+  header { max-width: 1200px; margin: 0 auto; padding: 24px 0 8px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; font-weight: 600; }
+  header p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  main { max-width: 1200px; margin: 0 auto; display: grid; gap: 20px; grid-template-columns: 1fr; padding-bottom: 40px; }
+  @media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; } .wide { grid-column: 1 / -1; } }
+  section { background: var(--panel); border: 1px solid #1f2842; border-radius: 12px; padding: 14px 14px 8px; min-width: 0; }
+  section h2 { font-size: 1.05rem; margin: 2px 4px 2px; font-weight: 600; color: var(--accent); }
+  section p { margin: 0 4px 6px; color: var(--muted); font-size: 0.85rem; }
+  .plot { width: 100%; height: 440px; }
+  button.spin { background: #1a2340; color: var(--text); border: 1px solid #2c3a62; border-radius: 8px;
+    padding: 6px 12px; font: inherit; font-size: 0.85rem; cursor: pointer; margin: 0 4px 6px; }
+  button.spin:hover { border-color: var(--accent); color: var(--accent); }
+  body.light { --bg: #f4f6fb; --panel: #ffffff; --text: #1b2433; --muted: #5b6478; --accent: #0a6ea8; }
+  body.light section { border-color: #d7deeb; }
+  body.light button.spin, body.light .ctl button, body.light .ctl input, body.light button.tool {
+    background: #ffffff; color: #1b2433; border-color: #c5cfe0; }
+  .ctl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+  .ctl button, .ctl input { background: #1a2340; color: var(--text); border: 1px solid #2c3a62; border-radius: 8px;
+    padding: 6px 10px; font: inherit; font-size: 0.85rem; }
+  .ctl input[type="search"] { min-width: 220px; }
+  .ctl label { color: var(--muted); font-size: 0.85rem; display: flex; gap: 6px; align-items: center; }
+  button.tool { background: #1a2340; color: var(--text); border: 1px solid #2c3a62; border-radius: 8px;
+    padding: 6px 12px; font: inherit; font-size: 0.85rem; cursor: pointer; margin: 0 4px 6px 0; }
+  button.tool:hover { border-color: var(--accent); color: var(--accent); }
+  section:fullscreen { padding: 16px; overflow: auto; background: var(--panel); }
+  section:fullscreen .plot { height: calc(100vh - 110px) !important; }
+  section.hidden { display: none; }
+
+  .wide .plot { height: 520px; }
+  @media (max-width: 600px) { .plot { height: 360px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>3D Diagrams</h1>
+  <p>Drag to rotate · scroll to zoom · double-click to reset. Each plot uses a fixed random seed, so it looks the same on every load.</p>
+  <div class="ctl" role="group" aria-label="ਕੰਟਰੋਲ">
+    <button id="theme" type="button">🌙 ਡਾਰਕ / ☀ ਲਾਈਟ</button>
+    <label>ਰੋਟੇਸ਼ਨ ਦੀ ਗਤੀ <input id="speed" type="range" min="0.2" max="3" step="0.1" value="1"></label>
+    <button id="rev" type="button">⟲ ਦਿਸ਼ਾ ਉਲਟਾਓ</button>
+    <input id="find" type="search" placeholder="ਪਲਾਟ ਦਾ ਨਾਂ ਲਿਖੋ..." aria-label="ਪਲਾਟ ਲੱਭੋ">
+  </div>
+</header>
+
+<main>
+  <section>
+    <h2>3D Seismic Wave Visualization</h2>
+    <p>Concentric surface waves spreading from an epicentre, damped with distance.</p>
+    <p class="row"><button class="spin" data-spin="seismic">▶ 360° ਰੋਟੇਸ਼ਨ</button></p>
+    <div id="seismic" class="plot"></div>
+  </section>
+
+  <section>
+    <h2>3D Radar Data Visualization</h2>
+    <p>Radar returns on a hemisphere: range from the antenna, colour by signal strength.</p>
+    <p class="row"><button class="spin" data-spin="radar">▶ 360° ਰੋਟੇਸ਼ਨ</button></p>
+    <div id="radar" class="plot"></div>
+  </section>
+
+  <section class="wide">
+    <h2>3D Solar System Plot</h2>
+    <p>The Sun and four inner planets on tilted circular orbits (orbits drawn in grey, not to scale).</p>
+    <p class="row"><button class="spin" data-spin="solar">▶ 360° ਰੋਟੇਸ਼ਨ</button></p>
+    <div id="solar" class="plot"></div>
+  </section>
+
+  <section>
+    <h2>3D Particle Simulation</h2>
+    <p>Particles released from a point and pushed by a random field. Colour shows speed.</p>
+    <p class="row"><button class="spin" data-spin="particles">▶ 360° ਰੋਟੇਸ਼ਨ</button></p>
+    <div id="particles" class="plot"></div>
+  </section>
+
+  <section>
+    <h2>3D Monte Carlo Simulation Plot</h2>
+    <p>Sixty random 3D walks from one origin. The thick line is their average path.</p>
+    <p class="row"><button class="spin" data-spin="montecarlo">▶ 360° ਰੋਟੇਸ਼ਨ</button></p>
+    <div id="montecarlo" class="plot"></div>
+  </section>
+  <section>
+    <h2>3D Lorenz Attractor</h2>
+    <p>Chaotic trajectory of the Lorenz system (σ=10, ρ=28, β=8/3). Colour shows time.</p>
+    <p class="row"><button class="spin" data-spin="lorenz">▶ 360° ਰੋਟੇਸ਼ਨ</button></p>
+    <div id="lorenz" class="plot"></div>
+  </section>
+
+  <section>
+    <h2>3D DNA Double Helix</h2>
+    <p>Two intertwined strands with base-pair rungs, drawn as a ribbon model.</p>
+    <p class="row"><button class="spin" data-spin="dna">▶ 360° ਰੋਟੇਸ਼ਨ</button></p>
+    <div id="dna" class="plot"></div>
+  </section>
+
+  <section>
+    <h2>3D Torus Surface</h2>
+    <p>A torus with major radius 3 and minor radius 1, coloured by the angle around the tube.</p>
+    <p class="row"><button class="spin" data-spin="torus">▶ 360° ਰੋਟੇਸ਼ਨ</button></p>
+    <div id="torus" class="plot"></div>
+  </section>
+
+  <section>
+    <h2>3D Gaussian Mixture Density</h2>
+    <p>Probability density of three Gaussian clusters, with contour lines projected onto the floor.</p>
+    <p class="row"><button class="spin" data-spin="gmm">▶ 360° ਰੋਟੇਸ਼ਨ</button></p>
+    <div id="gmm" class="plot"></div>
+  </section>
+
+  <section class="wide">
+    <h2>3D Saddle Surface with Gradient Flow</h2>
+    <p>The surface z = x² − y² with paths that follow its gradient from several starting points.</p>
+    <p class="row"><button class="spin" data-spin="saddle">▶ 360° ਰੋਟੇਸ਼ਨ</button></p>
+    <div id="saddle" class="plot"></div>
+  </section>
+  <section>
+    <h2>3D Möbius Strip</h2>
+    <p>A single-sided surface with one edge, coloured by position along the strip.</p>
+    <p class="row"><button class="spin" data-spin="mobius">▶ 360° ਰੋਟੇਸ਼ਨ</button></p>
+    <div id="mobius" class="plot"></div>
+  </section>
+
+  <section>
+    <h2>3D Hyperboloid of One Sheet</h2>
+    <p>A saddle-shaped surface of revolution. Colour shows height.</p>
+    <p class="row"><button class="spin" data-spin="hyperboloid">▶ 360° ਰੋਟੇਸ਼ਨ</button></p>
+    <div id="hyperboloid" class="plot"></div>
+  </section>
+
+  <section>
+    <h2>3D Fibonacci Sphere</h2>
+    <p>2,000 points spread evenly over a sphere using the golden angle. Colour shows index.</p>
+    <p class="row"><button class="spin" data-spin="fibsphere">▶ 360° ਰੋਟੇਸ਼ਨ</button></p>
+    <div id="fibsphere" class="plot"></div>
+  </section>
+
+  <section>
+    <h2>3D Methane Molecule</h2>
+    <p>Ball-and-stick model of CH₄ with a tetrahedral geometry.</p>
+    <p class="row"><button class="spin" data-spin="methane">▶ 360° ਰੋਟੇਸ਼ਨ</button></p>
+    <div id="methane" class="plot"></div>
+  </section>
+
+  <section>
+    <h2>3D Terrain Elevation</h2>
+    <p>A landscape built from layered sine waves, with a colour ramp from water to snow.</p>
+    <p class="row"><button class="spin" data-spin="terrain">▶ 360° ਰੋਟੇਸ਼ਨ</button></p>
+    <div id="terrain" class="plot"></div>
+  </section>
+  <section>
+    <h2>3D Trefoil Knot</h2>
+    <p>The simplest non-trivial knot, drawn as a tube. Colour follows the curve.</p>
+    <p class="row"><button class="spin" data-spin="trefoil">▶ 360° ਰੋਟੇਸ਼ਨ</button></p>
+    <div id="trefoil" class="plot"></div>
+  </section>
+
+  <section>
+    <h2>3D Helicoid</h2>
+    <p>A ramp that winds around an axis, like a spiral staircase. Colour shows radius.</p>
+    <p class="row"><button class="spin" data-spin="helicoid">▶ 360° ਰੋਟੇਸ਼ਨ</button></p>
+    <div id="helicoid" class="plot"></div>
+  </section>
+
+  <section>
+    <h2>3D Spiral Galaxy</h2>
+    <p>4,000 stars in two spiral arms with a dense core. Colour shows distance from the centre.</p>
+    <p class="row"><button class="spin" data-spin="galaxy">▶ 360° ਰੋਟੇਸ਼ਨ</button></p>
+    <div id="galaxy" class="plot"></div>
+  </section>
+
+  <section>
+    <h2>3D Klein Bottle</h2>
+    <p>A closed, one-sided surface that cannot be embedded in 3D without crossing itself.</p>
+    <p class="row"><button class="spin" data-spin="klein">▶ 360° ਰੋਟੇਸ਼ਨ</button></p>
+    <div id="klein" class="plot"></div>
+  </section>
+
+  <section>
+    <h2>3D Histogram</h2>
+    <p>Joint histogram of two correlated random variables, drawn as bars. Height shows counts.</p>
+    <p class="row"><button class="spin" data-spin="hist3d">▶ 360° ਰੋਟੇਸ਼ਨ</button></p>
+    <div id="hist3d" class="plot"></div>
+  </section>
+</main>
+
+<script>
+// ---- seeded random so the picture is the same on every load ----
+function rng(seed) {
+  let s = seed >>> 0;
+  return function () {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function gauss(r) {
+  const u = Math.max(r(), 1e-12), v = r();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+// ---- shared dark layout ----
+const dark = {
+  paper_bgcolor: "#121829",
+  plot_bgcolor: "#121829",
+  font: { color: "#e6eaf3", family: "system-ui, sans-serif" },
+  margin: { l: 0, r: 0, t: 10, b: 0 },
+  scene: {
+    bgcolor: "#0b0f1a",
+    xaxis: { gridcolor: "#243052", zerolinecolor: "#334066", backgroundcolor: "#0b0f1a", color: "#8b95ab" },
+    yaxis: { gridcolor: "#243052", zerolinecolor: "#334066", backgroundcolor: "#0b0f1a", color: "#8b95ab" },
+    zaxis: { gridcolor: "#243052", zerolinecolor: "#334066", backgroundcolor: "#0b0f1a", color: "#8b95ab" },
+  },
+  legend: { font: { color: "#e6eaf3" } },
+};
+const cfg = { responsive: true, displaylogo: false };
+function draw(id, data, layout) {
+  Plotly.newPlot(id, data, Object.assign({}, dark, layout), cfg);
+}
+
+// ---- 1. Seismic wave ----
+(function () {
+  const n = 90, xs = [], ys = [], zs = [];
+  for (let i = 0; i < n; i++) {
+    const x = -10 + (20 * i) / (n - 1);
+    xs.push(x);
+    ys.push(-10 + (20 * i) / (n - 1));
+  }
+  const z = ys.map((y) => xs.map((x) => {
+    const r = Math.sqrt(x * x + y * y);
+    return Math.sin(1.6 * r) * Math.exp(-r / 6) * 3 + 0.2 * Math.cos(0.5 * (x + y));
+  }));
+  draw("seismic", [{
+    type: "surface", x: xs, y: ys, z: z,
+    colorscale: [[0, "#1b2a6b"], [0.35, "#2f7de1"], [0.5, "#3ed6c9"], [0.75, "#f3c64c"], [1, "#ff5f5f"]],
+    colorbar: { title: "amplitude", tickfont: { color: "#8b95ab" }, titlefont: { color: "#8b95ab" } },
+    lighting: { ambient: 0.6, diffuse: 0.8, specular: 0.2 },
+  }], {
+    scene: Object.assign({}, dark.scene, {
+      xaxis: Object.assign({}, dark.scene.xaxis, { title: "east (km)" }),
+      yaxis: Object.assign({}, dark.scene.yaxis, { title: "north (km)" }),
+      zaxis: Object.assign({}, dark.scene.zaxis, { title: "amplitude" }),
+      camera: { eye: { x: 1.5, y: -1.6, z: 0.9 } },
+    }),
+  });
+})();
+
+// ---- 2. Radar data ----
+(function () {
+  const r = rng(42), n = 5000;
+  const X = [], Y = [], Z = [], C = [];
+  for (let i = 0; i < n; i++) {
+    const az = 2 * Math.PI * r();              // azimuth
+    const el = (Math.PI / 2) * Math.pow(r(), 0.7); // elevation, 0..90 degrees
+    const range = 0.3 + 0.7 * r();
+    // a few "targets" give stronger returns
+    const target = Math.exp(-Math.pow((az - 1.2) / 0.25, 2) - Math.pow((el - 0.6) / 0.2, 2));
+    const strength = Math.min(1, 0.15 + 0.85 * target + 0.1 * r());
+    X.push(range * Math.cos(el) * Math.cos(az));
+    Y.push(range * Math.cos(el) * Math.sin(az));
+    Z.push(range * Math.sin(el));
+    C.push(strength);
+  }
+  draw("radar", [{
+    type: "scatter3d", mode: "markers", x: X, y: Y, z: Z,
+    marker: {
+      size: 2.2, color: C, opacity: 0.85,
+      colorscale: [[0, "#0b3d5c"], [0.5, "#1fb6a6"], [1, "#fff37a"]],
+      colorbar: { title: "signal", tickfont: { color: "#8b95ab" }, titlefont: { color: "#8b95ab" } },
+    },
+  }], {
+    scene: Object.assign({}, dark.scene, { camera: { eye: { x: 1.4, y: 1.4, z: 0.8 } } }),
+  });
+})();
+
+// ---- 3. Solar system ----
+(function () {
+  const traces = [];
+  // Sun
+  const su = [], sv = [];
+  const N = 30;
+  const sx = [], sy = [], sz = [];
+  for (let i = 0; i <= N; i++) {
+    const row = [], rowY = [], rowZ = [];
+    for (let j = 0; j <= N; j++) {
+      const th = Math.PI * i / N, ph = 2 * Math.PI * j / N;
+      row.push(0.9 * Math.sin(th) * Math.cos(ph));
+      rowY.push(0.9 * Math.sin(th) * Math.sin(ph));
+      rowZ.push(0.9 * Math.cos(th));
+    }
+    sx.push(row); sy.push(rowY); sz.push(rowZ);
+  }
+  traces.push({ type: "surface", x: sx, y: sy, z: sz, showscale: false,
+    colorscale: [[0, "#ffb347"], [1, "#ffd27a"]], opacity: 1, name: "Sun", hoverinfo: "name" });
+
+  const planets = [
+    { name: "Mercury", a: 2.0, color: "#b5b5b5", period: 0.24, tilt: 0.05, size: 4 },
+    { name: "Venus",   a: 3.0, color: "#e8c07d", period: 0.62, tilt: 0.04, size: 6 },
+    { name: "Earth",   a: 4.2, color: "#4da6ff", period: 1.00, tilt: 0.0,  size: 6 },
+    { name: "Mars",    a: 5.5, color: "#d9643a", period: 1.88, tilt: 0.1,  size: 5 },
+  ];
+  planets.forEach((p, k) => {
+    const pts = 240, ox = [], oy = [], oz = [];
+    for (let i = 0; i <= pts; i++) {
+      const t = 2 * Math.PI * i / pts;
+      const x = p.a * Math.cos(t), y = p.a * Math.sin(t);
+      ox.push(x); oy.push(y * Math.cos(p.tilt)); oz.push(y * Math.sin(p.tilt));
+    }
+    traces.push({ type: "scatter3d", mode: "lines", x: ox, y: oy, z: oz,
+      line: { color: "#3a4666", width: 2 }, hoverinfo: "skip", showlegend: false });
+    const ang = 0.7 * k + 0.3;
+    traces.push({ type: "scatter3d", mode: "markers",
+      x: [p.a * Math.cos(ang)], y: [p.a * Math.sin(ang) * Math.cos(p.tilt)], z: [p.a * Math.sin(ang) * Math.sin(p.tilt)],
+      marker: { size: p.size, color: p.color }, name: p.name });
+  });
+  draw("solar", traces, {
+    showlegend: true,
+    scene: Object.assign({}, dark.scene, {
+      aspectmode: "data", camera: { eye: { x: 1.2, y: -1.8, z: 1.0 } },
+    }),
+  });
+})();
+
+// ---- 4. Particle simulation ----
+(function () {
+  const r = rng(7), n = 1500, steps = 40;
+  let px = new Array(n).fill(0), py = new Array(n).fill(0), pz = new Array(n).fill(0);
+  let vx = new Array(n), vy = new Array(n), vz = new Array(n);
+  for (let i = 0; i < n; i++) { vx[i] = gauss(r) * 0.1; vy[i] = gauss(r) * 0.1; vz[i] = gauss(r) * 0.1 + 0.05; }
+  for (let s = 0; s < steps; s++) {
+    for (let i = 0; i < n; i++) {
+      // random force field plus gentle pull toward the origin
+      vx[i] = 0.97 * vx[i] + 0.02 * gauss(r) - 0.002 * px[i];
+      vy[i] = 0.97 * vy[i] + 0.02 * gauss(r) - 0.002 * py[i];
+      vz[i] = 0.97 * vz[i] + 0.02 * gauss(r) - 0.002 * pz[i] + 0.002;
+      px[i] += vx[i]; py[i] += vy[i]; pz[i] += vz[i];
+    }
+  }
+  const speed = px.map((_, i) => Math.sqrt(vx[i] * vx[i] + vy[i] * vy[i] + vz[i] * vz[i]));
+  draw("particles", [{
+    type: "scatter3d", mode: "markers", x: px, y: py, z: pz,
+    marker: { size: 2.5, color: speed, opacity: 0.9,
+      colorscale: [[0, "#2a1b6b"], [0.5, "#c53d9a"], [1, "#ffe066"]],
+      colorbar: { title: "speed", tickfont: { color: "#8b95ab" }, titlefont: { color: "#8b95ab" } } },
+  }], { scene: Object.assign({}, dark.scene, { camera: { eye: { x: 1.5, y: 1.2, z: 0.9 } } }) });
+})();
+
+// ---- 5. Monte Carlo random walks ----
+(function () {
+  const r = rng(2024), walks = 60, steps = 200, traces = [];
+  const avg = [[0, 0, 0]];
+  const sumX = new Array(steps + 1).fill(0), sumY = new Array(steps + 1).fill(0), sumZ = new Array(steps + 1).fill(0);
+  for (let w = 0; w < walks; w++) {
+    let x = 0, y = 0, z = 0;
+    const X = [0], Y = [0], Z = [0];
+    for (let s = 1; s <= steps; s++) {
+      x += gauss(r) * 0.2; y += gauss(r) * 0.2; z += gauss(r) * 0.2;
+      X.push(x); Y.push(y); Z.push(z);
+      sumX[s] += x; sumY[s] += y; sumZ[s] += z;
+    }
+    traces.push({ type: "scatter3d", mode: "lines", x: X, y: Y, z: Z,
+      line: { width: 2, color: "rgba(90,209,255,0.18)" }, hoverinfo: "skip", showlegend: false });
+  }
+  const mx = sumX.map((v) => v / walks), my = sumY.map((v) => v / walks), mz = sumZ.map((v) => v / walks);
+  traces.push({ type: "scatter3d", mode: "lines", x: mx, y: my, z: mz,
+    line: { width: 7, color: "#ffb347" }, name: "average path" });
+  traces.push({ type: "scatter3d", mode: "markers", x: [0], y: [0], z: [0],
+    marker: { size: 5, color: "#ffffff" }, name: "start" });
+  draw("montecarlo", traces, {
+    showlegend: true,
+    scene: Object.assign({}, dark.scene, { camera: { eye: { x: 1.6, y: 1.6, z: 0.9 } } }),
+  });
+})();
+// ---- 6. Lorenz attractor ----
+(function () {
+  const sigma = 10, rho = 28, beta = 8 / 3, dt = 0.005, steps = 14000, skip = 500;
+  const f = (x, y, z) => [sigma * (y - x), x * (rho - z) - y, x * y - beta * z];
+  let x = 0.1, y = 0, z = 0;
+  const X = [], Y = [], Z = [], T = [];
+  for (let i = 0; i < steps; i++) {
+    const k1 = f(x, y, z);
+    const k2 = f(x + dt / 2 * k1[0], y + dt / 2 * k1[1], z + dt / 2 * k1[2]);
+    const k3 = f(x + dt / 2 * k2[0], y + dt / 2 * k2[1], z + dt / 2 * k2[2]);
+    const k4 = f(x + dt * k3[0], y + dt * k3[1], z + dt * k3[2]);
+    x += dt / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+    y += dt / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+    z += dt / 6 * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
+    if (i >= skip) { X.push(x); Y.push(y); Z.push(z); T.push(i - skip); }
+  }
+  draw("lorenz", [{
+    type: "scatter3d", mode: "lines", x: X, y: Y, z: Z,
+    line: { width: 2.5, color: T, colorscale: [[0, "#3d1f6b"], [0.5, "#2fb3c9"], [1, "#ffe066"]],
+            colorbar: { title: "time", tickfont: { color: "#8b95ab" }, titlefont: { color: "#8b95ab" } } },
+  }], { scene: Object.assign({}, dark.scene, { camera: { eye: { x: 1.4, y: -1.6, z: 0.9 } } }) });
+})();
+
+// ---- 7. DNA double helix ----
+(function () {
+  const turns = 3, pts = 300, radius = 1, rise = 0.12, traces = [];
+  const strand = (phase) => {
+    const X = [], Y = [], Z = [];
+    for (let i = 0; i <= pts; i++) {
+      const t = (2 * Math.PI * turns) * i / pts;
+      X.push(radius * Math.cos(t + phase)); Y.push(radius * Math.sin(t + phase)); Z.push(rise * t);
+    }
+    return { X, Y, Z };
+  };
+  const s1 = strand(0), s2 = strand(Math.PI);
+  traces.push({ type: "scatter3d", mode: "lines", x: s1.X, y: s1.Y, z: s1.Z,
+    line: { width: 6, color: "#5ad1ff" }, name: "strand A", hoverinfo: "skip" });
+  traces.push({ type: "scatter3d", mode: "lines", x: s2.X, y: s2.Y, z: s2.Z,
+    line: { width: 6, color: "#ff7ab2" }, name: "strand B", hoverinfo: "skip" });
+  const rungColors = ["#7ee081", "#ffd166", "#b392f0", "#ff9f68"];
+  for (let i = 0; i <= pts; i += 12) {
+    traces.push({ type: "scatter3d", mode: "lines",
+      x: [s1.X[i], s2.X[i]], y: [s1.Y[i], s2.Y[i]], z: [s1.Z[i], s2.Z[i]],
+      line: { width: 4, color: rungColors[(i / 12) % rungColors.length] }, hoverinfo: "skip", showlegend: false });
+  }
+  draw("dna", traces, {
+    showlegend: true,
+    scene: Object.assign({}, dark.scene, { aspectmode: "data", camera: { eye: { x: 1.6, y: 1.2, z: 0.4 } } }),
+  });
+})();
+
+// ---- 8. Torus ----
+(function () {
+  const R = 3, r = 1, N = 60, xs = [], ys = [], zs = [], cs = [];
+  for (let i = 0; i <= N; i++) {
+    const u = 2 * Math.PI * i / N;
+    const rowX = [], rowY = [], rowZ = [], rowC = [];
+    for (let j = 0; j <= N; j++) {
+      const v = 2 * Math.PI * j / N;
+      rowX.push((R + r * Math.cos(v)) * Math.cos(u));
+      rowY.push((R + r * Math.cos(v)) * Math.sin(u));
+      rowZ.push(r * Math.sin(v));
+      rowC.push(v);
+    }
+    xs.push(rowX); ys.push(rowY); zs.push(rowZ); cs.push(rowC);
+  }
+  draw("torus", [{
+    type: "surface", x: xs, y: ys, z: zs, surfacecolor: cs,
+    colorscale: [[0, "#1b2a6b"], [0.5, "#2fb3c9"], [1, "#ffe066"]],
+    colorbar: { title: "angle", tickfont: { color: "#8b95ab" }, titlefont: { color: "#8b95ab" } },
+    lighting: { ambient: 0.5, diffuse: 0.9, specular: 0.4 },
+  }], { scene: Object.assign({}, dark.scene, { aspectmode: "data", camera: { eye: { x: 1.4, y: -1.6, z: 1.0 } } }) });
+})();
+
+// ---- 9. Gaussian mixture density with projected contours ----
+(function () {
+  const comps = [
+    { mx: -1.5, my: -1, s: 0.8, w: 1.0 },
+    { mx: 1.2, my: 0.8, s: 0.6, w: 0.8 },
+    { mx: 0.2, my: -1.8, s: 0.5, w: 0.6 },
+  ];
+  const n = 60, grid = [];
+  for (let i = 0; i < n; i++) grid.push(-4 + 8 * i / (n - 1));
+  const z = grid.map((y) => grid.map((x) => comps.reduce((acc, c) => {
+    const d2 = (x - c.mx) ** 2 + (y - c.my) ** 2;
+    return acc + c.w * Math.exp(-d2 / (2 * c.s * c.s)) / (2 * Math.PI * c.s * c.s);
+  }, 0)));
+  draw("gmm", [{
+    type: "surface", x: grid, y: grid, z: z,
+    colorscale: [[0, "#0b0f1a"], [0.3, "#1b2a6b"], [0.6, "#2fb3c9"], [1, "#ffe066"]],
+    colorbar: { title: "density", tickfont: { color: "#8b95ab" }, titlefont: { color: "#8b95ab" } },
+    contours: { z: { show: true, usecolormap: true, highlightcolor: "#ffffff", project: { z: true } } },
+  }], { scene: Object.assign({}, dark.scene, { camera: { eye: { x: 1.5, y: -1.5, z: 1.0 } } }) });
+})();
+
+// ---- 10. Saddle surface with gradient flow ----
+(function () {
+  const n = 50, grid = [];
+  for (let i = 0; i < n; i++) grid.push(-2 + 4 * i / (n - 1));
+  const z = grid.map((y) => grid.map((x) => x * x - y * y));
+  const traces = [{
+    type: "surface", x: grid, y: grid, z: z, opacity: 0.85,
+    colorscale: [[0, "#2a1b6b"], [0.5, "#1b2a6b"], [1, "#ff7ab2"]], showscale: false,
+  }];
+  const starts = [[-1.8, 0.4], [-1.2, -1.6], [0.6, 1.8], [1.7, -0.5], [0.2, 0.2]];
+  starts.forEach(([x0, y0], k) => {
+    const X = [x0], Y = [y0], Z = [x0 * x0 - y0 * y0];
+    let x = x0, y = y0;
+    // move along the gradient of z = x^2 - y^2 (uphill in x, downhill in y)
+    for (let s = 0; s < 120; s++) {
+      const gx = 2 * x, gy = -2 * y;
+      const len = Math.hypot(gx, gy) || 1;
+      x += 0.03 * gx / len; y += 0.03 * gy / len;
+      if (Math.abs(x) > 2 || Math.abs(y) > 2) break;
+      X.push(x); Y.push(y); Z.push(x * x - y * y + 0.05);
+    }
+    traces.push({ type: "scatter3d", mode: "lines", x: X, y: Y, z: Z,
+      line: { width: 5, color: ["#ffb347", "#7ee081", "#5ad1ff", "#ff7ab2", "#ffe066"][k] },
+      name: `path ${k + 1}` });
+  });
+  draw("saddle", traces, {
+    showlegend: true,
+    scene: Object.assign({}, dark.scene, { camera: { eye: { x: 1.5, y: 1.3, z: 0.9 } } }),
+  });
+})();
+// ---- 11. Möbius strip ----
+(function () {
+  const N = 90, M = 16, xs = [], ys = [], zs = [], cs = [];
+  for (let i = 0; i <= N; i++) {
+    const u = 2 * Math.PI * i / N;
+    const rx = [], ry = [], rz = [], rc = [];
+    for (let j = 0; j <= M; j++) {
+      const v = -0.5 + j / M;
+      const w = 1 + v * Math.cos(u / 2);
+      rx.push(w * Math.cos(u)); ry.push(w * Math.sin(u)); rz.push(v * Math.sin(u / 2));
+      rc.push(u);
+    }
+    xs.push(rx); ys.push(ry); zs.push(rz); cs.push(rc);
+  }
+  draw("mobius", [{
+    type: "surface", x: xs, y: ys, z: zs, surfacecolor: cs,
+    colorscale: [[0, "#2a1b6b"], [0.5, "#2fb3c9"], [1, "#ff7ab2"]],
+    colorbar: { title: "position", tickfont: { color: "#8b95ab" }, titlefont: { color: "#8b95ab" } },
+    lighting: { ambient: 0.5, diffuse: 0.9, specular: 0.3 },
+  }], { scene: Object.assign({}, dark.scene, { aspectmode: "data", camera: { eye: { x: 1.5, y: -1.5, z: 1.0 } } }) });
+})();
+
+// ---- 12. Hyperboloid of one sheet ----
+(function () {
+  const N = 70, xs = [], ys = [], zs = [], cs = [];
+  for (let i = 0; i <= N; i++) {
+    const u = 2 * Math.PI * i / N;
+    const rx = [], ry = [], rz = [], rc = [];
+    for (let j = 0; j <= N; j++) {
+      const z = -2 + 4 * j / N;
+      const rad = Math.sqrt(1 + z * z);
+      rx.push(rad * Math.cos(u)); ry.push(rad * Math.sin(u)); rz.push(z); rc.push(z);
+    }
+    xs.push(rx); ys.push(ry); zs.push(rz); cs.push(rc);
+  }
+  draw("hyperboloid", [{
+    type: "surface", x: xs, y: ys, z: zs, surfacecolor: cs,
+    colorscale: [[0, "#1b2a6b"], [0.5, "#5ad1ff"], [1, "#ffe066"]],
+    colorbar: { title: "height", tickfont: { color: "#8b95ab" }, titlefont: { color: "#8b95ab" } },
+  }], { scene: Object.assign({}, dark.scene, { aspectmode: "data", camera: { eye: { x: 1.4, y: 1.4, z: 0.6 } } }) });
+})();
+
+// ---- 13. Fibonacci sphere ----
+(function () {
+  const n = 2000, golden = Math.PI * (3 - Math.sqrt(5)), X = [], Y = [], Z = [], C = [];
+  for (let i = 0; i < n; i++) {
+    const y = 1 - 2 * (i + 0.5) / n;
+    const rad = Math.sqrt(1 - y * y);
+    const th = golden * i;
+    X.push(rad * Math.cos(th)); Y.push(y); Z.push(rad * Math.sin(th)); C.push(i);
+  }
+  draw("fibsphere", [{
+    type: "scatter3d", mode: "markers", x: X, y: Y, z: Z,
+    marker: { size: 3, color: C, opacity: 0.9,
+      colorscale: [[0, "#2a1b6b"], [0.5, "#2fb3c9"], [1, "#ffe066"]] },
+  }], { scene: Object.assign({}, dark.scene, { aspectmode: "cube", camera: { eye: { x: 1.4, y: 1.4, z: 0.9 } } }) });
+})();
+
+// ---- 14. Methane (ball and stick) ----
+(function () {
+  const H = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]].map((p) => {
+    const l = Math.hypot(p[0], p[1], p[2]); return p.map((c) => c / l);
+  });
+  const traces = [];
+  H.forEach((h, k) => traces.push({ type: "scatter3d", mode: "lines",
+    x: [0, h[0]], y: [0, h[1]], z: [0, h[2]], line: { width: 10, color: "#9aa5bd" },
+    hoverinfo: "skip", showlegend: false }));
+  traces.push({ type: "scatter3d", mode: "markers", x: [0], y: [0], z: [0],
+    marker: { size: 26, color: "#8b95ab" }, name: "C (carbon)" });
+  traces.push({ type: "scatter3d", mode: "markers",
+    x: H.map((h) => h[0]), y: H.map((h) => h[1]), z: H.map((h) => h[2]),
+    marker: { size: 14, color: "#e6eaf3" }, name: "H (hydrogen)" });
+  draw("methane", traces, {
+    showlegend: true,
+    scene: Object.assign({}, dark.scene, { aspectmode: "cube", camera: { eye: { x: 1.3, y: 1.3, z: 0.9 } } }),
+  });
+})();
+
+// ---- 15. Terrain ----
+(function () {
+  const n = 80, grid = [];
+  for (let i = 0; i < n; i++) grid.push(-3 + 6 * i / (n - 1));
+  const z = grid.map((y) => grid.map((x) =>
+    1.2 * Math.sin(1.1 * x) * Math.cos(0.9 * y) +
+    0.6 * Math.sin(2.3 * x + 0.7) * Math.sin(1.7 * y) +
+    0.25 * Math.cos(4.1 * x - 2.2 * y)));
+  draw("terrain", [{
+    type: "surface", x: grid, y: grid, z: z,
+    colorscale: [[0, "#0b3d5c"], [0.35, "#1fb6a6"], [0.55, "#7ee081"], [0.75, "#b7a06b"], [0.9, "#e6eaf3"], [1, "#ffffff"]],
+    colorbar: { title: "elevation", tickfont: { color: "#8b95ab" }, titlefont: { color: "#8b95ab" } },
+    lighting: { ambient: 0.5, diffuse: 0.8, roughness: 0.8 },
+  }], { scene: Object.assign({}, dark.scene, { camera: { eye: { x: 1.5, y: -1.5, z: 1.1 } } }) });
+})();
+
+// ---- 360 degree rotation for every plot ----
+let spinSpeed = 1, spinDir = 1;
+const spins = {};
+function toggleSpin(btn) {
+  const id = btn.dataset.spin;
+  if (spins[id]) {
+    cancelAnimationFrame(spins[id].raf); delete spins[id];
+    btn.textContent = "▶ 360° ਰੋਟੇਸ਼ਨ"; return;
+  }
+  const gd = document.getElementById(id);
+  const eye = (gd.layout && gd.layout.scene && gd.layout.scene.camera && gd.layout.scene.camera.eye) || { x: 1.5, y: 1.5, z: 1 };
+  const r = Math.hypot(eye.x, eye.y), z = eye.z;
+  let a = Math.atan2(eye.y, eye.x);
+  const st = { raf: 0 };
+  const step = () => {
+    a += 0.008 * spinSpeed * spinDir;                       // about 0.5 degrees per frame: a full turn every ~13 seconds
+    Plotly.relayout(id, { "scene.camera.eye": { x: r * Math.cos(a), y: r * Math.sin(a), z: z } });
+    st.raf = requestAnimationFrame(step);
+  };
+  spins[id] = st; step();
+  btn.textContent = "❚❚ ਰੋਕੋ";
+}
+document.querySelectorAll("button.spin").forEach((b) => b.addEventListener("click", () => toggleSpin(b)));
+// ---- 16. Trefoil knot as a tube ----
+(function () {
+  const N = 240, M = 16, r = 0.35, xs = [], ys = [], zs = [], cs = [];
+  const curve = (t) => [Math.sin(t) + 2 * Math.sin(2 * t), Math.cos(t) - 2 * Math.cos(2 * t), -Math.sin(3 * t)];
+  for (let i = 0; i <= N; i++) {
+    const t = 2 * Math.PI * i / N, h = 1e-3;
+    const p = curve(t), p2 = curve(t + h);
+    let T = [p2[0] - p[0], p2[1] - p[1], p2[2] - p[2]];
+    const tl = Math.hypot(...T); T = T.map((c) => c / tl);
+    let A = [1, 0, 0];
+    if (Math.abs(T[0]) > 0.9) A = [0, 1, 0];
+    let Nn = [T[1] * A[2] - T[2] * A[1], T[2] * A[0] - T[0] * A[2], T[0] * A[1] - T[1] * A[0]];
+    const nl = Math.hypot(...Nn); Nn = Nn.map((c) => c / nl);
+    const B = [T[1] * Nn[2] - T[2] * Nn[1], T[2] * Nn[0] - T[0] * Nn[2], T[0] * Nn[1] - T[1] * Nn[0]];
+    const rx = [], ry = [], rz = [], rc = [];
+    for (let j = 0; j <= M; j++) {
+      const v = 2 * Math.PI * j / M;
+      rx.push(p[0] + r * (Math.cos(v) * Nn[0] + Math.sin(v) * B[0]));
+      ry.push(p[1] + r * (Math.cos(v) * Nn[1] + Math.sin(v) * B[1]));
+      rz.push(p[2] + r * (Math.cos(v) * Nn[2] + Math.sin(v) * B[2]));
+      rc.push(t);
+    }
+    xs.push(rx); ys.push(ry); zs.push(rz); cs.push(rc);
+  }
+  draw("trefoil", [{
+    type: "surface", x: xs, y: ys, z: zs, surfacecolor: cs,
+    colorscale: [[0, "#5ad1ff"], [0.5, "#b392f0"], [1, "#ff7ab2"]], showscale: false,
+    lighting: { ambient: 0.5, diffuse: 0.9, specular: 0.5 },
+  }], { scene: Object.assign({}, dark.scene, { aspectmode: "data", camera: { eye: { x: 1.4, y: -1.4, z: 1.0 } } }) });
+})();
+
+// ---- 17. Helicoid ----
+(function () {
+  const N = 60, M = 60, xs = [], ys = [], zs = [], cs = [];
+  for (let i = 0; i <= N; i++) {
+    const r = -2 + 4 * i / N;
+    const rx = [], ry = [], rz = [], rc = [];
+    for (let j = 0; j <= M; j++) {
+      const th = 4 * Math.PI * j / M;
+      rx.push(r * Math.cos(th)); ry.push(r * Math.sin(th)); rz.push(th / (2 * Math.PI) * 1.0);
+      rc.push(Math.abs(r));
+    }
+    xs.push(rx); ys.push(ry); zs.push(rz); cs.push(rc);
+  }
+  draw("helicoid", [{
+    type: "surface", x: xs, y: ys, z: zs, surfacecolor: cs,
+    colorscale: [[0, "#2a1b6b"], [0.5, "#2fb3c9"], [1, "#ffe066"]],
+    colorbar: { title: "radius", tickfont: { color: "#8b95ab" }, titlefont: { color: "#8b95ab" } },
+    lighting: { ambient: 0.5, diffuse: 0.9, specular: 0.2 },
+  }], { scene: Object.assign({}, dark.scene, { aspectmode: "data", camera: { eye: { x: 1.5, y: -1.3, z: 0.9 } } }) });
+})();
+
+// ---- 18. Spiral galaxy ----
+(function () {
+  const r = rng(99), n = 4000, X = [], Y = [], Z = [], C = [];
+  for (let i = 0; i < n; i++) {
+    const arm = i % 2;
+    const d = Math.pow(r(), 0.6) * 4.5;                 // distance from the centre
+    const th = 1.6 * d + arm * Math.PI + gauss(r) * 0.25; // logarithmic-ish spiral arm
+    const core = Math.exp(-d * 1.2) * 0.8;
+    X.push(d * Math.cos(th) + gauss(r) * 0.08);
+    Y.push(d * Math.sin(th) + gauss(r) * 0.08);
+    Z.push(gauss(r) * (0.05 + 0.1 * Math.exp(-d)) + core * (r() - 0.5));
+    C.push(d);
+  }
+  draw("galaxy", [{
+    type: "scatter3d", mode: "markers", x: X, y: Y, z: Z,
+    marker: { size: 2, color: C, opacity: 0.9,
+      colorscale: [[0, "#ffe9b0"], [0.4, "#ffb347"], [0.8, "#5ad1ff"], [1, "#2a1b6b"]],
+      colorbar: { title: "distance", tickfont: { color: "#8b95ab" }, titlefont: { color: "#8b95ab" } } },
+  }], { scene: Object.assign({}, dark.scene, { aspectmode: "data", camera: { eye: { x: 1.2, y: 1.2, z: 1.1 } } }) });
+})();
+
+// ---- 19. Klein bottle (figure-8 immersion) ----
+(function () {
+  const N = 80, M = 40, xs = [], ys = [], zs = [], cs = [];
+  for (let i = 0; i <= N; i++) {
+    const u = 2 * Math.PI * i / N;
+    const rx = [], ry = [], rz = [], rc = [];
+    for (let j = 0; j <= M; j++) {
+      const v = 2 * Math.PI * j / M;
+      const x = (2.2 + Math.cos(u / 2) * Math.sin(v) - Math.sin(u / 2) * Math.sin(2 * v)) * Math.cos(u);
+      const y = (2.2 + Math.cos(u / 2) * Math.sin(v) - Math.sin(u / 2) * Math.sin(2 * v)) * Math.sin(u);
+      const z = Math.sin(u / 2) * Math.sin(v) + Math.cos(u / 2) * Math.sin(2 * v);
+      rx.push(x); ry.push(y); rz.push(z); rc.push(u);
+    }
+    xs.push(rx); ys.push(ry); zs.push(rz); cs.push(rc);
+  }
+  draw("klein", [{
+    type: "surface", x: xs, y: ys, z: zs, surfacecolor: cs,
+    colorscale: [[0, "#1b2a6b"], [0.5, "#2fb3c9"], [1, "#ff7ab2"]], showscale: false,
+    lighting: { ambient: 0.5, diffuse: 0.9, specular: 0.3 },
+  }], { scene: Object.assign({}, dark.scene, { aspectmode: "data", camera: { eye: { x: 1.5, y: -1.5, z: 1.0 } } }) });
+})();
+
+// ---- 20. 3D histogram (bars drawn as surface blocks) ----
+(function () {
+  const r = rng(5), n = 4000, bins = 14, lo = -3, hi = 3, w = (hi - lo) / bins;
+  const H = Array.from({ length: bins }, () => new Array(bins).fill(0));
+  for (let k = 0; k < n; k++) {
+    const a = gauss(r), b = 0.6 * a + 0.8 * gauss(r);
+    const i = Math.floor((a - lo) / w), j = Math.floor((b - lo) / w);
+    if (i >= 0 && i < bins && j >= 0 && j < bins) H[j][i]++;
+  }
+  const traces = [];
+  // each bar is a closed box drawn with mesh3d (no shared edges, so no NaN)
+  for (let j = 0; j < bins; j++) for (let i = 0; i < bins; i++) {
+    const h = H[j][i]; if (h === 0) continue;
+    const x0 = lo + i * w + 0.08, x1 = x0 + w - 0.16, y0 = lo + j * w + 0.08, y1 = y0 + w - 0.16;
+    const xs = [x0, x1, x1, x0, x0, x1, x1, x0], ys = [y0, y0, y1, y1, y0, y0, y1, y1], zs = [0, 0, 0, 0, h, h, h, h];
+    traces.push({ type: "mesh3d", x: xs, y: ys, z: zs,
+      i: [0, 0, 4, 4, 0, 0, 1, 1, 2, 2, 3, 3], j: [1, 2, 5, 6, 1, 4, 2, 5, 3, 6, 0, 7], k: [2, 3, 6, 7, 5, 5, 5, 6, 6, 7, 7, 4],
+      intensity: zs, colorscale: [[0, "#1b2a6b"], [0.5, "#2fb3c9"], [1, "#ffe066"]],
+      cmin: 0, cmax: 60, showscale: false, opacity: 0.95, hoverinfo: "skip", flatshading: true });
+  }
+  draw("hist3d", traces, { showlegend: false, scene: Object.assign({}, dark.scene, { aspectmode: "data", camera: { eye: { x: 1.5, y: -1.5, z: 1.1 } } }) });
+})();
+// ---- controls: theme, speed, direction, search, full screen, JSON download ----
+(function () {
+  const body = document.body;
+  const plotDivs = Array.from(document.querySelectorAll("div.plot"));
+  const DARK = { paper_bgcolor: "#121829", plot_bgcolor: "#121829", "font.color": "#e6eaf3", "scene.bgcolor": "#0b0f1a" };
+  const LIGHT = { paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff", "font.color": "#1b2433", "scene.bgcolor": "#f4f6fb" };
+  function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage may be blocked */ } }
+
+  function applyTheme(mode) {
+    const light = mode === "light";
+    body.classList.toggle("light", light);
+    document.getElementById("theme").textContent = light ? "☀ ਲਾਈਟ (ਡਾਰਕ ਲਈ ਦਬਾਓ)" : "🌙 ਡਾਰਕ (ਲਾਈਟ ਲਈ ਦਬਾਓ)";
+    plotDivs.forEach((d) => { if (d.data) Plotly.relayout(d.id, light ? LIGHT : DARK); });
+    storeSet("oddup3d-theme", mode);
+  }
+  // remember the choice; without a saved choice, follow the system setting
+  const saved = storeGet("oddup3d-theme");
+  const start = saved || (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  document.getElementById("theme").addEventListener("click", () =>
+    applyTheme(body.classList.contains("light") ? "dark" : "light"));
+
+  document.getElementById("speed").addEventListener("input", (e) => { spinSpeed = parseFloat(e.target.value) || 1; });
+  document.getElementById("rev").addEventListener("click", () => { spinDir = -spinDir; });
+
+  // search: hide sections whose title does not match
+  document.getElementById("find").addEventListener("input", (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    document.querySelectorAll("main > section").forEach((s) => {
+      const t = s.querySelector("h2").textContent.toLowerCase();
+      s.classList.toggle("hidden", q !== "" && !t.includes(q));
+    });
+  });
+
+  // per-plot buttons: full screen and JSON download, added after the rotation button
+  plotDivs.forEach((div) => {
+    const section = div.closest("section");
+    const spin = section.querySelector("button.spin");
+    const row = spin.parentElement;
+    const full = document.createElement("button");
+    full.type = "button"; full.className = "tool"; full.textContent = "⛶ ਪੂਰੀ ਸਕਰੀਨ";
+    full.addEventListener("click", () => {
+      if (section.requestFullscreen) section.requestFullscreen();
+    });
+    const dl = document.createElement("button");
+    dl.type = "button"; dl.className = "tool"; dl.textContent = "⬇ ਡੇਟਾ (JSON)";
+    dl.addEventListener("click", () => {
+      const gd = document.getElementById(div.id);
+      const traces = (gd.data || []).map((t) => ({ type: t.type, name: t.name || null, x: t.x, y: t.y, z: t.z }));
+      const blob = new Blob([JSON.stringify({ figure: div.id, traces }, null, 1)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = div.id + ".json";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    row.append(full, dl);
+  });
+  document.addEventListener("fullscreenchange", () => {
+    plotDivs.forEach((d) => { if (d.data) Plotly.Plots.resize(d.id); });
+  });
+
+  applyTheme(start);
+})();
+</script>
+</body>
+</html>

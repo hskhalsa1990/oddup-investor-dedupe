@@ -1,0 +1,14 @@
+{
+  "Groups Count": 101,
+  "Avg Duplicate Group Size": 2.0297,
+  "Singleton Investors": 4911,
+  "High Confidence Merges": 163,
+  "Medium Confidence Merges": 42,
+  "Low Confidence Merges": 0,
+  "Largest Group Share": 0.0006,
+  "Merged Names Share Of Groups": 0.5073,
+  "Merge Health": "Good",
+  "Duplicate Rate Label": "2.0%",
+  "Distinct Reasons": 7,
+  "Type Rank Of First Type": 2
+}

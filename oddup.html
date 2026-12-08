@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Oddup ਨਿਵੇਸ਼ਕ ਗਰੁੱਪ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gurmukhi:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f9;--sf:#fff;--ink:#14213d;--mut:#5b6678;--ln:#d9dfe8;--ac:#3a4fd7;--ok:#1f7a5a;--no:#b3402a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1521;--sf:#182033;--ink:#e8edf7;--mut:#98a3b8;--ln:#2a3550;--ac:#8c9bff;--ok:#5fd0a2;--no:#ff9a85}}
+:root[data-theme="dark"]{--bg:#0f1521;--sf:#182033;--ink:#e8edf7;--mut:#98a3b8;--ln:#2a3550;--ac:#8c9bff;--ok:#5fd0a2;--no:#ff9a85}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans Gurmukhi",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.5rem;margin:0 0 4px}
+p.sub{color:var(--mut);margin:0 0 18px}
+nav{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto}
+nav button{flex:1;min-width:max-content}
+button{font:inherit;border:1px solid var(--ln);background:var(--sf);color:var(--ink);padding:9px 14px;border-radius:8px;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.on,button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.on,:root:not([data-theme="light"]) button.pri{color:#0f1521}}
+section{display:none}section.show{display:block}
+.box{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:16px;margin-bottom:12px}
+input[type=search],textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--ink)}
+textarea{height:140px;font-family:ui-monospace,monospace;font-size:.8rem}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0}
+.stats b{display:block;font-size:1.6rem;line-height:1.1}
+.stats span{color:var(--mut);font-size:.85rem}
+.g b{display:block}.g ul{margin:6px 0 0;padding-left:18px;color:var(--mut)}
+.pair{display:grid;gap:8px;margin:12px 0}
+.pair div{padding:14px;border:1px solid var(--ln);border-radius:8px;font-size:1.1rem}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1}
+.ok{background:var(--ok);border-color:var(--ok);color:#fff}.no{background:var(--no);border-color:var(--no);color:#fff}
+.mut{color:var(--mut);font-size:.9rem}
+.br{display:grid;grid-template-columns:1fr 1fr 32px;gap:8px;align-items:center;font-size:.85rem;margin:2px 0}.br i{height:8px;background:var(--ac);border-radius:3px}.br span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<h1>ਨਿਵੇਸ਼ਕ ਗਰੁੱਪ</h1>
+<p class="sub">CSV ਅਪਲੋਡ ਕਰੋ, ਡੁਪਲੀਕੇਟ ਨਾਂ ਇੱਕ ਗਰੁੱਪ ਵਿੱਚ ਦੇਖੋ, ਸ਼ੱਕੀ ਜੋੜੇ ਆਪ ਚੁਣੋ। ਸਭ ਕੁਝ ਤੁਹਾਡੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਚੱਲਦਾ ਹੈ।</p>
+<nav id="tabs">
+<button data-t="up" class="on">ਅਪਲੋਡ</button><button data-t="gr">ਗਰੁੱਪ ਅਤੇ ਖੋਜ</button><button data-t="rv">ਰਿਵਿਊ</button><button data-t="ru">ਨਿਯਮ</button>
+</nav>
+
+<section id="up" class="show">
+<div class="box">
+<p style="margin-top:0">CSV ਵਿੱਚ <code>id</code>, <code>name</code>, <code>type</code> ਕਾਲਮ ਹੋਣੇ ਚਾਹੀਦੇ ਹਨ।</p>
+<input type="file" id="file" accept=".csv,text/csv" aria-label="CSV ਫ਼ਾਈਲ ਚੁਣੋ">
+<p class="mut">ਵਾਧੂ ਕਾਲਮ <code>website</code> ਅਤੇ <code>founded</code> ਹੋਣ ਤਾਂ ਉਹ ਵੀ ਵਰਤੇ ਜਾਂਦੇ ਹਨ।</p>
+<p class="mut">ਜਾਂ <button id="demo">ਨਮੂਨਾ ਡੇਟਾ ਵਰਤੋ</button></p>
+<div id="msg" class="mut" role="status"></div>
+</div>
+</section>
+
+<section id="gr">
+<div class="stats" id="stats"></div>
+<div class="box" id="rs"></div>
+<input type="search" id="q" placeholder="ਨਿਵੇਸ਼ਕ ਦਾ ਨਾਂ ਲਿਖੋ" aria-label="ਖੋਜ">
+<p class="mut" id="cnt"></p>
+<p class="row"><button id="sumdl">ਮਿਲੇ ਗਰੁੱਪਾਂ ਦਾ ਸੰਖੇਪ (CSV)</button></p>
+<div class="box"><b>ਸਰਵਰ ਤੋਂ ਲੱਭੋ</b>
+<p class="mut">ਸਿਰਫ਼ ਉਸ ਸਰਵਰ ਲਈ ਜੋ ਤੁਸੀਂ ਖੁਦ ਚਲਾਇਆ ਹੈ (<code>store.py serve</code>)। ਟੋਕਨ ਇਸ ਪੰਨੇ ਵਿੱਚ ਸੇਵ ਨਹੀਂ ਹੁੰਦਾ।</p>
+<p class="row"><input id="surl" placeholder="http://127.0.0.1:8000" aria-label="ਸਰਵਰ ਦਾ ਪਤਾ"> <input id="stok" type="password" placeholder="ਟੋਕਨ (ਜੇ ਲੋੜ ਹੋਵੇ)" aria-label="ਟੋਕਨ"> <button id="sgo">ਲੱਭੋ</button></p>
+<div id="sout" class="mut" role="status"></div></div>
+<div id="list"></div>
+<div class="box">
+<b>ਨਤੀਜਾ CSV</b>
+<p class="mut">ਤੁਸੀਂ ਇਸ ਨੂੰ ਕਾਪੀ ਕਰ ਸਕਦੇ ਹੋ ਜਾਂ .csv ਫ਼ਾਈਲ ਵਜੋਂ ਡਾਊਨਲੋਡ ਕਰ ਸਕਦੇ ਹੋ।</p>
+<textarea id="out" readonly aria-label="ਨਤੀਜਾ CSV"></textarea>
+<p><button id="copy" class="pri">CSV ਕਾਪੀ ਕਰੋ</button> <button id="cdl">CSV ਡਾਊਨਲੋਡ ਕਰੋ</button> <span id="cmsg" class="mut"></span></p>
+</div>
+</section>
+
+<section id="ru">
+<div class="box">
+<b>ਆਪਣੇ ਨਿਯਮ</b>
+<p class="mut">ਜੋੜੀਆਂ ਲਿਖੋ। <code>always_merge</code> ਹਮੇਸ਼ਾ ਮਿਲਾਉਂਦਾ ਹੈ, <code>never_merge</code> ਕਦੇ ਨਹੀਂ। ਸਪੈਲਿੰਗ ਅਤੇ ਬਰੈਕਟ ਦਾ ਫ਼ਰਕ ਨਹੀਂ ਪੈਂਦਾ।</p>
+<textarea id="rules" aria-label="ਨਿਯਮ JSON" spellcheck="false"></textarea>
+<p><button id="rsave" class="pri">ਨਿਯਮ ਸੇਵ ਕਰੋ</button> <span id="rmsg" class="mut" role="status"></span></p>
+</div>
+<div class="box">
+<b>ਰਿਵਿਊ ਦੇ ਫ਼ੈਸਲੇ</b>
+<p class="mut">ਫ਼ੈਸਲੇ ਸਿਰਫ਼ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਸੇਵ ਹੁੰਦੇ ਹਨ। ਹੋਰ ਡਿਵਾਈਸ 'ਤੇ ਵਰਤਣ ਲਈ ਇੱਥੋਂ ਕਾਪੀ ਕਰ ਕੇ ਸੰਭਾਲੋ, ਅਤੇ ਉੱਥੇ ਪੇਸਟ ਕਰ ਕੇ ਲੋਡ ਕਰੋ। ਇਹ ਤਾਂ ਹੀ ਮੇਲ ਖਾਂਦੇ ਹਨ ਜੇ CSV ਦੇ <code>id</code> ਇੱਕੋ ਹੋਣ।</p>
+<textarea id="dtext" aria-label="ਫ਼ੈਸਲੇ JSON" spellcheck="false"></textarea>
+<p class="row"><button id="dshow">ਫ਼ੈਸਲੇ ਦਿਖਾਓ</button><button id="dcopy">ਕਾਪੀ ਕਰੋ</button><button id="ddl">ਫ਼ੈਸਲੇ ਫ਼ਾਈਲ ਵਜੋਂ ਡਾਊਨਲੋਡ ਕਰੋ</button><button id="ddcsv">ਫ਼ੈਸਲੇ CSV ਵਜੋਂ ਡਾਊਨਲੋਡ ਕਰੋ</button><button id="dload" class="pri">ਡੱਬੇ ਵਿੱਚੋਂ ਲੋਡ ਕਰੋ</button></p>
+<p><input type="file" id="dfile" accept=".json,.csv,application/json,text/csv,text/plain" aria-label="ਫ਼ੈਸਲਿਆਂ ਦੀ ਫ਼ਾਈਲ"> <span id="dmsg" class="mut" role="status"></span></p>
+</div>
+</section>
+
+<section id="rv">
+<div class="box" id="rvbox"></div>
+<div class="box" id="dlist" hidden></div>
+</section>
+</main>
+
+<script>
+const LEGAL=new Set(["ag", "and", "bhd", "bv", "co", "company", "corp", "corporation", "gmbh", "inc", "kk", "limited", "llc", "llp", "lp", "ltd", "nv", "of", "oy", "plc", "private", "pte", "pty", "pvt", "sa", "sarl", "sas", "sdn", "spa", "srl", "the", "зао", "оао", "ооо"]);
+const GENERIC=new Set(["accelerator", "advisors", "advisory", "angel", "angels", "asset", "assets", "beteiligung", "beteiligungen", "capital", "enterprises", "equity", "financial", "fondo", "fund", "fundo", "funds", "global", "group", "growth", "holding", "holdings", "incubator", "international", "inversiones", "investimentos", "investment", "investments", "investors", "kapital", "lab", "labs", "management", "network", "partners", "securities", "seed", "trust", "vc", "venture", "ventures", "венчурс", "инвестиции", "капитал", "фонд", "कैपिटल", "फंड", "वेंचर्स", "キャピタル", "パートナーズ", "ファンド", "ベンチャーズ", "벤처스", "인베스트먼트", "캐피탈", "파트너스"]);
+const WEAK=new Set(["fund", "funds", "group", "holding", "holdings", "management", "partners", "vc", "venture", "ventures"]);
+const ORGW=new Set(["accelerator", "advisors", "advisory", "angel", "angels", "asset", "assets", "bank", "beteiligung", "beteiligungen", "capital", "enterprises", "equity", "financial", "fondo", "foundation", "fund", "fundo", "funds", "global", "group", "growth", "holding", "holdings", "incubator", "insurance", "international", "inversiones", "investimentos", "investment", "investments", "investors", "kapital", "lab", "labs", "management", "media", "mobile", "music", "network", "partners", "pharmaceutical", "securities", "seed", "sports", "startups", "tank", "technology", "trust", "university", "vc", "venture", "ventures", "венчурс", "инвестиции", "капитал", "фонд", "कैपिटल", "फंड", "वेंचर्स", "キャピタル", "パートナーズ", "ファンド", "ベンチャーズ", "벤처스", "인베스트먼트", "캐피탈", "파트너스"]);
+const GEO=new Set(["afghanistan", "africa", "albania", "algeria", "america", "andorra", "angola", "antigua and barbuda", "argentina", "armenia", "asia", "asian", "australia", "australian", "austria", "azerbaijan", "bahamas", "bahrain", "bangladesh", "barbados", "beijing", "belarus", "belgium", "belize", "benin", "bhutan", "bolivia", "bosnia and herzegovina", "botswana", "brazil", "brunei darussalam", "bulgaria", "burkina faso", "burundi", "cambodia", "cameroon", "canada", "cape verde", "central african republic", "chad", "chile", "china", "colombia", "comoros", "costa rica", "croatia", "cuba", "cyprus", "czech republic", "cã´te d'ivoire", "democratic republic of the congo", "denmark", "dianjing", "djibouti", "dominica", "dominican republic", "east timor", "ecuador", "egypt", "el salvador", "equatorial guinea", "eritrea", "estonia", "ethiopia", "europe", "federated states of micronesia", "fiji", "finland", "france", "gabon", "georgia", "germany", "ghana", "greece", "grenada", "guangdong", "guangzhou", "guatemala", "guinea", "guinea-bissau", "guyana", "haiti", "hangzhou", "honduras", "hong", "hong kong", "huatai", "hungary", "iceland", "india", "indonesia", "iran", "iraq", "israel", "italy", "jamaica", "japan", "jordan", "kazakhstan", "kenya", "kingdom of the netherlands", "kiribati", "kong", "kuwait", "kyrgyzstan", "laos", "latvia", "lebanon", "lesotho", "liberia", "libya", "liechtenstein", "lithuania", "luxembourg", "macedonia", "madagascar", "malawi", "malaysia", "maldives", "mali", "malta", "marshall islands", "mauritania", "mauritius", "melbourne", "mexico", "moldova", "monaco", "mongolia", "montenegro", "morocco", "mozambique", "myanmar", "namibia", "nanjing", "nauru", "nepal", "new zealand", "nicaragua", "niger", "nigeria", "north america", "north korea", "norway", "oceania", "oman", "pakistan", "palau", "panama", "papua new guinea", "paraguay", "peru", "philippines", "poland", "portugal", "qatar", "republic of ireland", "republic of the congo", "romania", "russia", "rwanda", "saint kitts and nevis", "saint lucia", "saint vincent and the grenadines", "samoa", "san marino", "saudi arabia", "senegal", "seychelles", "shanghai", "shenzhen", "sierra leone", "silicon", "singapore", "slovakia", "slovenia", "solomon islands", "somalia", "south africa", "south america", "south korea", "southern", "spain", "sri lanka", "sudan", "suriname", "suzhou", "swaziland", "sweden", "swiss", "switzerland", "sydney", "syria", "sã£o tomã© and prã­ncipe", "taihe", "taiwan", "tajikistan", "tanzania", "thailand", "the gambia", "togo", "tonga", "trinidad and tobago", "tunisia", "turkey", "turkmenistan", "tuvalu", "uganda", "ukraine", "united arab emirates", "united kingdom", "united states", "uruguay", "uzbekistan", "valley", "vanuatu", "vatican city", "venezuela", "vietnam", "yemen", "zambia", "zhuhai", "zimbabwe"]);
+const THR=0.9;
+let rows=[],keys=[],res=[],dec={};
+try{dec=JSON.parse(localStorage.getItem("oddup-dec")||"{}")}catch(e){dec={}}
+const save=()=>{try{localStorage.setItem("oddup-dec",JSON.stringify(dec))}catch(e){}};
+
+function toks(n){
+  n=n.replace(/[\(\[（][^\)\]）]*[\)\]）]/g," ").split("/")[0];
+  let s="";for(const ch of n.normalize("NFKD")){if(/\p{Mn}/u.test(ch)&&s&&s.codePointAt(s.length-1)<0x250)continue;s+=ch}
+  s=s.toLowerCase().replace(/&/g," and ").replace(/\./g,"").replace(/[^\p{L}\p{N}\p{M}\s]|_/gu," ");
+  return s.split(/\s+/).filter(t=>t&&!LEGAL.has(t));
+}
+function Key(name,row){row=row||{};
+  const cjk=new Set((((name.match(/[\(\[（][^\)\]）]*[\)\]）]/g))||[]).join(" ").match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af][\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\-·]{2,}/g))||[]);
+  const alltok=toks(name);let t=alltok;const org=t.some(x=>ORGW.has(x)||GEO.has(x));
+  if(!org)t=t.filter(x=>x.length>1).length?t.filter(x=>x.length>1):t;
+  const geo=new Set(t.filter(x=>GEO.has(x))),gen=new Set(t.filter(x=>GENERIC.has(x)));
+  let core=t.filter(x=>!GEO.has(x)&&!GENERIC.has(x));if(!core.length)core=t;
+  const site=((row.website||"").toLowerCase().replace(/^(https?:\/\/)?(www\.)?/,"").replace(/\/.*$/,""))||null,year=(row.founded||"").trim()||null;
+  return{org,geo:[...geo].sort().join(),gen,core,text:core.join(" "),cjk,alltok,site,year};
+}
+function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){let c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}
+  return 1-p[n]/Math.max(m,n)}
+function subset(a,b){for(const x of a)if(!b.has(x))return false;return true}
+function sameSet(a,b){return a.length===b.length&&a.every(x=>b.includes(x))}
+const ini=t=>t.map(x=>x[0]).join("");
+function acro(a,b){for(const[x,y]of[[a,b],[b,a]])if(x.core.length===1&&x.text.length>=3&&x.text.length<=5&&y.core.length>=2&&!y.alltok.includes(x.text)&&x.text===ini(y.core))return true;return false}
+function match(a,b){
+  for(const c of a.cjk)if(b.cjk.has(c))return[0.97,"ਇੱਕੋ ਚੀਨੀ/ਏਸ਼ੀਆਈ ਨਾਂ"];
+  if(a.site&&a.site===b.site)return[0.98,"ਇੱਕੋ ਵੈੱਬਸਾਈਟ"];
+  if(a.year&&b.year&&a.year!==b.year)return null;
+  if(a.geo!==b.geo)return null;
+  if(!a.core.length||!b.core.length||a.org!==b.org)return null;
+  if(a.gen.size!==b.gen.size||!subset(a.gen,b.gen)){
+    const d=[...a.gen].filter(x=>!b.gen.has(x)).concat([...b.gen].filter(x=>!a.gen.has(x)));
+    if(!((subset(a.gen,b.gen)||subset(b.gen,a.gen))&&d.every(x=>WEAK.has(x))))return null}
+  if(a.text===b.text)return(a.gen.size===b.gen.size&&subset(a.gen,b.gen))?[1,"ਇੱਕੋ ਮੁੱਖ ਨਾਂ"]:[0.93,"ਇੱਕੋ ਮੁੱਖ ਨਾਂ, ਵਾਧੂ ਸ਼ਬਦ ਵੱਖਰਾ"];
+  if(!a.org)return(a.core[0]===b.core[0]&&a.core.at(-1)===b.core.at(-1)&&a.core.length>1&&a.core.length<=3&&b.core.length>1&&b.core.length<=3)?[0.9,"ਵਿਚਕਾਰਲਾ ਸ਼ਬਦ/ਅੱਖਰ ਵੱਖਰਾ"]:null;
+  if(a.text.length<6||b.text.length<6)return null;
+  if(sameSet([...a.core].sort(),[...b.core].sort()))return[0.95,"ਸ਼ਬਦਾਂ ਦਾ ਕ੍ਰਮ ਵੱਖਰਾ"];
+  const r=lev(a.text,b.text);return r>=THR?[Math.round(r*100)/100,"ਸਪੈਲਿੰਗ ਦੀ ਗਲਤੀ"]:null;
+}
+const same=(a,b)=>match(a,b)!==null;
+const pk=(i,j)=>rows[i].id<rows[j].id?rows[i].id+"|"+rows[j].id:rows[j].id+"|"+rows[i].id;
+
+let rules={always_merge:[],never_merge:[]},nm=[],never=new Set(),skip=0,hist=[];
+function decide(k,v){hist.push([k,dec[k]]);dec[k]=v;save();refresh()}
+function undo(){const h=hist.pop();if(!h)return;if(h[1]===undefined)delete dec[h[0]];else dec[h[0]]=h[1];save();refresh()}
+const pair=(x,y)=>x<y?x+"|"+y:y+"|"+x,nn=t=>toks(t).join(" ");
+function cluster(){
+  const n=rows.length,p=[...Array(n).keys()],f=x=>{while(p[x]!==x){p[x]=p[p[x]];x=p[x]}return x};
+  const un=(a,b)=>{a=f(a);b=f(b);if(a!==b)p[Math.max(a,b)]=Math.min(a,b)};
+  nm=rows.map(r=>nn(r.name));
+  never=new Set(rules.never_merge.map(([x,y])=>pair(nn(x),nn(y))));
+  const edges=[],bl={},add=(k,i)=>(bl[k]??=[]).push(i);
+  keys.forEach((k,i)=>{if(k.core.length)add(k.core[0].slice(0,4),i);
+    if(k.core.length>=2)add("i:"+ini(k.core),i);if(k.core.length===1&&k.text.length>=3&&k.text.length<=5)add("i:"+k.text,i);
+    k.cjk.forEach(c=>add("c:"+c,i));if(k.site)add("s:"+k.site,i)});
+  for(const ix of Object.values(bl))for(let x=0;x<ix.length;x++)for(let y=x+1;y<ix.length;y++){
+    const i=ix[x],j=ix[y];
+    if(dec[pk(i,j)]==="keep"||never.has(pair(nm[i],nm[j])))continue;
+    const m=match(keys[i],keys[j]);if(m){un(i,j);edges.push([i,j,m[0],m[1]])}}
+  const byId=new Map(rows.map((r,i)=>[r.id,i]));
+  for(const[k,v]of Object.entries(dec)){if(v!=="merge")continue;const[a,b]=k.split("|");if(byId.has(a)&&byId.has(b)){un(byId.get(a),byId.get(b));edges.push([byId.get(a),byId.get(b),1,"ਤੁਹਾਡਾ ਫ਼ੈਸਲਾ (ਰਿਵਿਊ)"])}}
+  const where={};nm.forEach((t,i)=>(where[t]??=[]).push(i));
+  for(const[x,y]of rules.always_merge)for(const i of where[nn(x)]||[])for(const j of where[nn(y)]||[]){un(i,j);edges.push([i,j,1,"ਤੁਹਾਡਾ ਨਿਯਮ"])}
+  const why=new Map(),cmin={};
+  for(const[i,j,c,r]of edges){for(const m of[i,j])if(!why.has(m)||c>why.get(m)[0])why.set(m,[c,r]);const rt=f(i);cmin[rt]=Math.min(cmin[rt]??1,c)}
+  const g={};for(let i=0;i<n;i++)(g[f(i)]??=[]).push(i);
+  res=Object.entries(g).map(([rt,m])=>{const best=m.slice().sort((a,b)=>(rows[a].type!=="crunchbase")-(rows[b].type!=="crunchbase")||rows[a].name.trim().length-rows[b].name.trim().length||a-b)[0];return{best,m,conf:m.length>1?cmin[f(m[0])]:null,why}});
+}
+function nearMisses(){
+  const bl={},add=(k,i)=>(bl[k]??=[]).push(i);
+  keys.forEach((k,i)=>{if(k.core.length)add(k.core[0].slice(0,3),i);if(k.core.length>=2)add("i:"+ini(k.core),i);if(k.core.length===1&&k.text.length>=3&&k.text.length<=5)add("i:"+k.text,i)});
+  const out=[],seen=new Set();
+  for(const ix of Object.values(bl))for(let x=0;x<ix.length;x++)for(let y=x+1;y<ix.length;y++){
+    const i=ix[x],j=ix[y],a=keys[i],b=keys[j],k=i+"|"+j;
+    if(seen.has(k)||dec[pk(i,j)]||never.has(pair(nm[i],nm[j])))continue;seen.add(k);
+    if(match(a,b))continue;
+    if(acro(a,b)){out.push([0.8,i,j,"ਸੰਖੇਪ ਨਾਂ"]);continue}
+    if(a.org!==b.org||a.geo!==b.geo||a.text.length<6||b.text.length<6)continue;
+    const r=lev(a.text,b.text);if(r>=0.8)out.push([r,i,j,"ਮਿਲਦਾ-ਜੁਲਦਾ"])}
+  return out.sort((a,b)=>b[0]-a[0]);
+}
+function parseCSV(t){const R=[];let r=[],c="",q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch==='"')q=true;else if(ch===","){r.push(c);c=""}
+    else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;r.push(c);R.push(r);r=[];c=""}else c+=ch}
+  if(c||r.length){r.push(c);R.push(r)}
+  const h=R.shift().map(x=>x.trim().toLowerCase());
+  return R.filter(x=>x.length>1).map(x=>Object.fromEntries(h.map((k,i)=>[k,x[i]??""])));
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const csvq=s=>/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+const $=id=>document.getElementById(id);
+
+function load(list){
+  rows=list.filter(r=>r.name).map((r,i)=>({id:r.id||String(i),name:r.name,type:r.type||"",website:r.website||"",founded:r.founded||""}));
+  keys=rows.map(r=>Key(r.name,r));$("msg").textContent=rows.length+" ਨਾਂ ਲੋਡ ਹੋਏ।";
+  refresh();show("gr");
+}
+function refresh(){
+  cluster();
+  const multi=res.filter(c=>c.m.length>1);
+  $("stats").innerHTML=`<div><b>${rows.length}</b><span>ਕੁੱਲ ਨਾਂ</span></div><div><b>${res.length}</b><span>ਵੱਖਰੇ ਨਿਵੇਸ਼ਕ</span></div><div><b>${rows.length-res.length}</b><span>ਮਿਲਾਏ ਗਏ</span></div>`;
+  const lines=["id,name,type,root,cluster_id,cluster_size,confidence,reason"];
+  const meta=new Map();res.forEach(c=>c.m.forEach(i=>meta.set(i,c)));
+  rows.forEach((r,i)=>{const c=meta.get(i);lines.push([r.id,r.name,r.type,c.best===i?"":rows[c.best].name,rows[c.best].id,c.m.length,c.m.length>1?c.conf:"",c.m.length>1?(c.best===i?"ਮੁੱਖ ਨਾਂ":(c.why.get(i)||[0,""])[1]):""].map(x=>csvq(String(x))).join(","))});
+  $("out").value=lines.join("\n");
+  const rc={};res.forEach(c=>c.m.forEach(i=>{if(i!==c.best&&c.why.get(i)){const r=c.why.get(i)[1];rc[r]=(rc[r]||0)+1}}));
+  const top=Math.max(1,...Object.values(rc));
+  $("rs").innerHTML="<b>ਮਿਲਾਨ ਦੇ ਕਾਰਨ</b>"+(Object.entries(rc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="br"><span>${esc(k)}</span><i style="width:${100*v/top}%"></i><b>${v}</b></div>`).join("")||'<p class="mut">ਅਜੇ ਕੋਈ ਮਿਲਾਨ ਨਹੀਂ।</p>');
+  drawList();drawReview();drawDec();
+}
+function drawList(){
+  const q=$("q").value.trim().toLowerCase();
+  let show=res.filter(c=>c.m.length>1);
+  if(q)show=res.filter(c=>c.m.some(i=>rows[i].name.toLowerCase().includes(q)));
+  $("cnt").textContent=(q?"ਮਿਲੇ ਨਤੀਜੇ: ":"ਇੱਕ ਤੋਂ ਵੱਧ ਨਾਂ ਵਾਲੇ ਗਰੁੱਪ: ")+show.length+(show.length>100?" (ਪਹਿਲੇ 100 ਦਿਖ ਰਹੇ)":"");
+  $("list").innerHTML=show.slice(0,100).map(c=>`<div class="box g"><b>${esc(rows[c.best].name.trim())}${c.conf!=null?` <span class="mut">· ਭਰੋਸਾ ${Math.round(c.conf*100)}%</span>`:""}</b>${c.m.length>1?"<ul>"+c.m.filter(i=>i!==c.best).map(i=>`<li>${esc(rows[i].name.trim())} <span class="mut">· ${esc((c.why.get(i)||[0,""])[1])}</span> <button data-x="${i}">ਇੱਥੋਂ ਹਟਾਓ</button></li>`).join("")+"</ul>":'<span class="mut">ਕੋਈ ਬਦਲਵਾਂ ਨਾਂ ਨਹੀਂ</span>'}</div>`).join("")||'<div class="box mut">ਕੋਈ ਨਤੀਜਾ ਨਹੀਂ ਮਿਲਿਆ। ਕੋਈ ਹੋਰ ਨਾਂ ਲਿਖ ਕੇ ਦੇਖੋ।</div>';
+}
+function drawDec(){
+  const by=new Map(rows.map(r=>[r.id,r.name.trim()])),box=$("dlist");
+  const ent=Object.entries(dec).filter(([k])=>k.split("|").every(x=>by.has(x))).reverse();
+  box.hidden=!ent.length;if(!ent.length){box.innerHTML="";return}
+  box.innerHTML=`<b>ਸੇਵ ਕੀਤੇ ਫ਼ੈਸਲੇ (${ent.length})</b>`+ent.slice(0,50).map(([k,v])=>{const[a,b]=k.split("|");
+    return `<div style="display:flex;gap:8px;justify-content:space-between;align-items:center;border-top:1px solid var(--ln);padding:8px 0;margin-top:8px"><span>${esc(by.get(a))} / ${esc(by.get(b))} <span class="mut">· ${v==="merge"?"ਮਿਲਾਇਆ":"ਵੱਖਰੇ ਰੱਖੇ"}</span></span><button data-k="${esc(k)}">ਹਟਾਓ</button></div>`}).join("")+(ent.length>50?'<p class="mut">ਸਿਰਫ਼ ਨਵੇਂ 50 ਦਿਖ ਰਹੇ ਹਨ।</p>':"");
+}
+function drawReview(){
+  const nm=nearMisses(),done=Object.keys(dec).length,b=$("rvbox");
+  if(!rows.length){b.innerHTML='<span class="mut">ਪਹਿਲਾਂ ਅਪਲੋਡ ਟੈਬ ਵਿੱਚ CSV ਲੋਡ ਕਰੋ।</span>';return}
+  if(!nm.length){b.innerHTML=`<b>ਸਾਰੇ ਜੋੜੇ ਜਾਂਚੇ ਗਏ।</b><p class="mut">${done} ਫ਼ੈਸਲੇ ਸੇਵ ਹਨ।</p><button id="un2"${hist.length?"":" disabled"}>ਪਿਛਲਾ ਫ਼ੈਸਲਾ ਵਾਪਸ ਲਓ</button> <button id="clr">ਫ਼ੈਸਲੇ ਮਿਟਾਓ</button>`;
+    $("un2").onclick=undo;
+    $("clr").onclick=()=>{dec={};save();refresh()};return}
+  const[r,i,j,why]=nm[skip%nm.length];
+  b.innerHTML=`<span class="mut">ਬਾਕੀ ${nm.length} ਜੋੜੇ · ਸੇਵ ਕੀਤੇ ${done} · ${esc(why)} ${Math.round(r*100)}%</span>
+  <div class="pair"><div>${esc(rows[i].name.trim())}</div><div>${esc(rows[j].name.trim())}</div></div>
+  <p class="mut">ਕੀ ਇਹ ਇੱਕੋ ਨਿਵੇਸ਼ਕ ਹੈ?</p>
+  <div class="row"><button class="ok" id="m">ਮਿਲਾਓ</button><button class="no" id="k">ਵੱਖਰੇ ਰੱਖੋ</button></div>
+  <div class="row" style="margin-top:8px"><button id="sk">ਛੱਡੋ, ਬਾਅਦ ਵਿੱਚ</button><button id="un"${hist.length?"":" disabled"}>ਪਿਛਲਾ ਫ਼ੈਸਲਾ ਵਾਪਸ ਲਓ</button></div>`;
+  $("m").onclick=()=>decide(pk(i,j),"merge");
+  $("k").onclick=()=>decide(pk(i,j),"keep");
+  $("sk").onclick=()=>{skip++;drawReview()};
+  $("un").onclick=undo;
+}
+function show(t){document.querySelectorAll("section").forEach(s=>s.classList.toggle("show",s.id===t));
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t))}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>show(b.dataset.t));
+const DEF='{\n  "always_merge": [["YC", "Y Combinator"]],\n  "never_merge": [["Legend Capital", "Legend Star"]]\n}';
+try{const t=localStorage.getItem("oddup-rules");$("rules").value=t||DEF;rules=Object.assign(rules,JSON.parse(t||DEF))}catch(e){$("rules").value=DEF}
+$("rsave").onclick=()=>{try{const o=JSON.parse($("rules").value);rules={always_merge:o.always_merge||[],never_merge:o.never_merge||[]};
+  try{localStorage.setItem("oddup-rules",$("rules").value)}catch(e){}
+  $("rmsg").textContent="ਨਿਯਮ ਸੇਵ ਹੋ ਗਏ।";if(rows.length)refresh()}catch(e){$("rmsg").textContent="JSON ਗਲਤ ਹੈ। ਬਰੈਕਟ ਅਤੇ ਕਾਮੇ ਜਾਂਚੋ।"}};
+$("dshow").onclick=()=>{$("dtext").value=JSON.stringify(dec,null,1);$("dmsg").textContent=Object.keys(dec).length+" ਫ਼ੈਸਲੇ ਹਨ।"};
+$("dcopy").onclick=()=>{const t=$("dtext");if(!t.value)t.value=JSON.stringify(dec,null,1);t.select();
+  (navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>$("dmsg").textContent="ਕਾਪੀ ਹੋ ਗਿਆ।").catch(()=>{try{document.execCommand("copy");$("dmsg").textContent="ਕਾਪੀ ਹੋ ਗਿਆ।"}catch(e){$("dmsg").textContent="ਡੱਬੇ ਵਿੱਚੋਂ ਹੱਥ ਨਾਲ ਚੁਣ ਕੇ ਕਾਪੀ ਕਰੋ।"}})};
+$("ddl").onclick=()=>{
+  const b=new Blob([JSON.stringify(dec,null,1)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="oddup_decisions.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  $("dmsg").textContent="ਡਾਊਨਲੋਡ ਸ਼ੁਰੂ ਹੋ ਗਿਆ।";
+};
+$("ddcsv").onclick=()=>{
+  const q=v=>`"${String(v).replace(/"/g,'""')}"`;
+  const lines=["id_a,id_b,decision"];
+  for(const k of Object.keys(dec)){const [a,b]=k.split("|");lines.push([q(a),q(b),q(dec[k])].join(","))}
+  const bl=new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(bl); a.download="oddup_decisions.csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  $("dmsg").textContent="ਡਾਊਨਲੋਡ ਸ਼ੁਰੂ ਹੋ ਗਿਆ।";
+};
+$("dload").onclick=()=>{try{const o=JSON.parse($("dtext").value);if(!o||typeof o!=="object"||Array.isArray(o))throw 0;let n=0;
+  for(const[k,v]of Object.entries(o))if((v==="merge"||v==="keep")&&/^.+\|.+$/.test(k)){const[x,y]=k.split("|");dec[x<y?k:y+"|"+x]=v;n++}
+  save();$("dmsg").textContent=n+" ਫ਼ੈਸਲੇ ਲੋਡ ਹੋਏ।";if(rows.length)refresh()}catch(e){$("dmsg").textContent="JSON ਗਲਤ ਹੈ। ਪਹਿਲਾਂ ਕਿਸੇ ਹੋਰ ਡਿਵਾਈਸ ਤੋਂ ਕਾਪੀ ਕੀਤਾ ਪਾਠ ਪੇਸਟ ਕਰੋ।"}};
+function parseDecisionRows(text){
+  const out=[];let row=[],cur="",q=false;
+  for(let i=0;i<text.length;i++){const ch=text[i];
+    if(q){ if(ch==='"'){ if(text[i+1]==='"'){cur+='"';i++} else q=false } else cur+=ch }
+    else if(ch==='"') q=true;
+    else if(ch===','){row.push(cur);cur=""}
+    else if(ch==='\n'||ch==='\r'){ if(ch==='\r'&&text[i+1]==='\n')i++; row.push(cur);out.push(row);row=[];cur="" }
+    else cur+=ch;
+  }
+  if(cur||row.length){row.push(cur);out.push(row)}
+  return out.filter(r=>r.some(c=>c.trim()));
+}
+function decisionsFromCSV(text){
+  const rs=parseDecisionRows(text.replace(/^\uFEFF/,"")), head=rs.shift()||[];
+  const ia=head.indexOf("id_a"), ib=head.indexOf("id_b"), id=head.indexOf("decision");
+  if(ia<0||ib<0||id<0) throw 0;
+  const o={};
+  for(const r of rs){const a=(r[ia]||"").trim(), b=(r[ib]||"").trim(), v=(r[id]||"").trim();
+    if(a&&b&&(v==="merge"||v==="keep")) o[a<b?a+"|"+b:b+"|"+a]=v}   // same key order the app uses, so swapped columns still match
+  return JSON.stringify(o);
+}
+$("dfile").onchange=e=>{const f=e.target.files[0];if(!f)return;
+  f.text().then(t=>{
+    if(/\.csv$/i.test(f.name)){ try{ $("dtext").value=decisionsFromCSV(t) }catch(err){ $("dmsg").textContent="CSV ਵਿੱਚ id_a, id_b ਅਤੇ decision ਕਾਲਮ ਚਾਹੀਦੇ ਹਨ।"; return } }
+    else $("dtext").value=t;
+    $("dload").onclick();
+  })};
+$("list").onclick=e=>{const x=e.target.dataset&&e.target.dataset.x;if(x==null)return;const i=+x,c=res.find(c=>c.m.includes(i));if(!c)return;
+  for(const j of c.m)if(j!==i){const k=pk(i,j);hist.push([k,dec[k]]);dec[k]="keep"}save();refresh()};
+$("dlist").onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(k==null||!(k in dec))return;hist.push([k,dec[k]]);delete dec[k];save();refresh()};
+$("q").oninput=drawList;
+$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;
+  f.text().then(t=>{try{load(parseCSV(t))}catch(err){$("msg").textContent="ਫ਼ਾਈਲ ਪੜ੍ਹੀ ਨਹੀਂ ਗਈ। ਜਾਂਚੋ ਕਿ ਇਹ CSV ਹੈ ਅਤੇ name ਕਾਲਮ ਹੈ।"}})};
+$("demo").onclick=()=>load(parseCSV(`id,name,type
+1,Warburg Pincus,crunchbase
+2,Warburg Pincus (华平投资),manualEntry
+3,Warburg Pincus LLC,crunchbase
+4,Matrix Partners China,crunchbase
+5,Matrix Partners India,crunchbase
+6,Legend Capital,crunchbase
+7,Legend Holdings,crunchbase
+8,Startstrike Ventures,crunchbase
+9,Starstrike Ventures,manualEntry
+10,Sands Capital,crunchbase
+11,Sands Capital Management,crunchbase
+12,Unitus Seed Fund,crunchbase
+13,Unitus Equity,crunchbase
+14,John S. Hendricks,manualEntry
+15,John Hendricks,crunchbase
+16,KKR,crunchbase
+17,Kohlberg Kravis Roberts,manualEntry
+18,Sequoia Partners (红杉资本),manualEntry
+19,Hongshan Fund (红杉资本),manualEntry
+20,YC,crunchbase
+21,Y Combinator,crunchbase`));
+$("copy").onclick=()=>{const t=$("out");t.select();
+  (navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>$("cmsg").textContent="ਕਾਪੀ ਹੋ ਗਿਆ।").catch(()=>{try{document.execCommand("copy");$("cmsg").textContent="ਕਾਪੀ ਹੋ ਗਿਆ।"}catch(e){$("cmsg").textContent="ਡੱਬੇ ਵਿੱਚੋਂ ਹੱਥ ਨਾਲ ਚੁਣ ਕੇ ਕਾਪੀ ਕਰੋ।"}})};
+$("cdl").onclick=()=>{
+  // BOM first so Excel reads Punjabi, Chinese and other non-ASCII names correctly
+  const b=new Blob(["\uFEFF"+$("out").value],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="oddup_result.csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  $("cmsg").textContent="ਡਾਊਨਲੋਡ ਸ਼ੁਰੂ ਹੋ ਗਿਆ।";
+};
+function summaryCSV(){
+  const q=v=>`"${String(v).replace(/"/g,'""')}"`;
+  const lines=["group_id,canonical_name,members_count,members,confidence"];
+  res.forEach((c,gi)=>{ if(c.m.length<2)return;
+    lines.push([gi+1,q(rows[c.best].name.trim()),c.m.length,q(c.m.map(i=>rows[i].name.trim()).join(" | ")),
+      c.conf==null?"":c.conf.toFixed(2)].join(","));
+  });
+  return lines.join("\r\n");
+}
+$("sumdl").onclick=()=>{
+  const b=new Blob(["\uFEFF"+summaryCSV()],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="oddup_merged_summary.csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$("sgo").onclick=async()=>{
+  const base=$("surl").value.trim().replace(/\/+$/,""), name=$("q").value.trim(), out=$("sout");
+  if(!base||!name){out.textContent="ਸਰਵਰ ਦਾ ਪਤਾ ਅਤੇ ਉੱਪਰਲੇ ਖੋਜ ਵਾਲੇ ਡੱਬੇ ਵਿੱਚ ਨਾਂ, ਦੋਵੇਂ ਲਿਖੋ।";return}
+  out.textContent="ਖੋਜ ਹੋ ਰਹੀ ਹੈ...";
+  try{
+    const headers={}, t=$("stok").value; if(t)headers.Authorization="Bearer "+t;
+    const r=await fetch(base+"/lookup?name="+encodeURIComponent(name),{headers});
+    const j=await r.json();
+    if(!r.ok){out.textContent="ਗਲਤੀ: "+(j.error||r.status);return}
+    out.innerHTML=j.found
+      ? `<b>${esc(name)}</b> ਦਾ ਗਰੁੱਪ (ਭਰੋਸਾ ${Math.round((j.confidence||0)*100)}%):<ul>`+j.members.map(m=>`<li>${esc(m.name)}</li>`).join("")+"</ul>"
+      : "ਇਹ ਨਾਂ ਸਰਵਰ ਦੇ ਡੇਟਾਬੇਸ ਵਿੱਚ ਨਹੀਂ ਮਿਲਿਆ।";
+  }catch(e){out.textContent="ਸਰਵਰ ਨਾਲ ਜੁੜ ਨਹੀਂ ਹੋ ਸਕਿਆ: "+e.message+" (ਕੀ ਸਰਵਰ ਚੱਲ ਰਿਹਾ ਹੈ ਅਤੇ --origin ਸਹੀ ਹੈ?)"}
+};
+</script>
+</body>
+</html>

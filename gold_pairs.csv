@@ -1,0 +1,45 @@
+name_a,name_b,same,note
+Warburg Pincus LLC,Warburg Pincus,1,legal suffix
+Warburg Pincus (华平投资),Warburg Pincus,1,chinese alias
+Zendesk,Zendesk ,1,trailing space
+Unitus Seed Fund,Unitus Equity,0,different type word
+Sequoia China,Sequoia India,0,different geography
+Legend Holdings,Legend Capital,0,different generic word
+Startstrike Ventures,Starstrike Ventures,1,typo
+China United SME Guarantee,China United SME Gaurantee,1,typo
+Matrix Partners China,Matrix Partners India,0,geography
+Yandex Capital,Yandex Capital LLC,1,legal suffix
+Яндекс Капитал,Яндекс Капитал ООО,1,russian suffix
+Яндекс Капитал,Сбер Капитал,0,different core
+ソフトバンク・ビジョン・ファンド,ソフトバンク ビジョン ファンド,1,japanese punctuation
+ソフトバンク ベンチャーズ,ソフトバンク ファンド,0,shared core different generic
+Kakao 벤처스,Kakao Ventures,0,korean vs english (not matched by design)
+Café Ventures,Cafe Ventures,1,accent
+Tekne Capital Management LLC,Tekne Capital,1,management word
+Alpha Ventures,Alpha Ventures Ltd,1,ltd
+Kohlberg Kravis Roberts,KKR,0,acronym (off by default)
+Shenwan Hongyuan,Shenwan Hongyuan Capital,1,capital word
+Sprout Capital Group,Sprout Capital,1,group word
+John Hendricks,John S. Hendricks,1,middle initial
+Sunil Kumar,Sunil Sharma,0,different surname
+Tian Tang Gui Gu,Tian Gu,0,different person
+Global Founders Capital,Founders Fund,0,different company
+Blue Bottle Ventures,Blue Ocean Ventures,0,different core
+Tiger Global,Tiger Global Management,1,management word
+Sequoia Capital,Sequoia Capital Fund,1,fund word
+Accel Partners,Accel,1,partners word
+Benchmark,Benchmark Capital,1,capital word
+Index Ventures,Index Partners,0,different generic
+Qiming Venture Partners,Qiming Ventures,1,plural
+Hillhouse Capital,Hillhouse Investment,1,investment word
+General Atlantic,General Catalyst,0,different company
+Insight Partners,Insight Venture Partners,1,venture word
+Lightspeed India,Lightspeed China,0,geography
+Temasek Holdings,Temasek,1,holdings word
+GIC,GIC Private Limited,1,legal words
+Vertex Ventures SE,Vertex Ventures Israel,0,geography
+Microsoft Ventures,Microsoft,0,corporate venture arm is a separate investor (policy)
+Ping An Ventures,Ping An,0,subsidiary is a separate investor (policy)
+Salesforce Ventures,Salesforce,0,corporate venture arm (policy)
+Temasek Holdings,Temasek,1,holdings word
+Benchmark,Benchmark Capital,1,capital word
